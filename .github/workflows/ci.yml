@@ -22,9 +22,9 @@ jobs:
           pip install Flask cryptography markdown2 pytest
 
       - name: Syntax check
-        run: python -m py_compile app.py decrypt_file.py
+        run: python -m compileall -q app.py decrypt_file.py pegion tests
 
-      - name: Run unit tests
+      - name: Run tests
         run: |
           python - <<'PY'
           import sys, types
