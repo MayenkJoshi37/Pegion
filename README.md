@@ -1,65 +1,53 @@
-# 🕊️ Pegion
+# Pegion
 
-Pegion is a secure file encryption and decryption tool designed to protect sensitive data. It offers a simple command-line interface for encrypting files before sharing and decrypting received files, ensuring data confidentiality and integrity.
+Local-first medical document assistant with Fernet file encryption, ChromaDB vector indexing, and Ollama-powered Q&A.
 
-## 🚀 Features
-- **File Encryption**: Securely encrypt any file using industry-standard algorithms.  
-- **File Decryption**: Decrypt files that were encrypted with Pegion.  
-- **Cross-Platform**: Works on Windows, macOS, and Linux.  
-- **Lightweight & Fast**: Minimal dependencies and high performance.
+Uploaded medical reports (`.pdf`, `.txt`, `.docx`, images) are parsed into chunks, indexed locally in ChromaDB using `all-MiniLM-L6-v2` embeddings, and encrypted on disk with per-file Fernet keys.
 
-## 🛠️ Installation
+## Architecture
 
-### Prerequisites
-- Anaconda or Miniconda (for `environment.yml` support)
+```mermaid
+flowchart LR
+    A[Upload Report] --> B[Extract Text - PDF/DOCX/TXT/Image]
+    B --> C[SentenceTransformer Embeddings]
+    C --> D[(ChromaDB)]
+    B --> E[Fernet Encryption]
+    E --> F[E-Files/*.enc + secret_keys/*.key]
+    G[Patient Chat] --> H[Retrieve Chunks]
+    D --> H
+    H --> I[Ollama Local LLM]
+```
 
-### Setup
+## Setup
+
+Prerequisites: Python 3.10+ and [Ollama](https://ollama.com/) running locally (`ollama pull llama3.2:1b`).
+
 ```bash
 git clone https://github.com/MayenkJoshi37/Pegion.git
 cd Pegion
-conda env create -f environment.yml
-conda activate pegion
-The environment.yml file lists all required dependencies and libraries.
+
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python app.py
 ```
 
-📦 Usage
-Encrypt a file
+Or use the Conda environment (`environment.yml`).
+
+## Usage
+
+- Web portal: start `python app.py` and visit `http://127.0.0.1:5000/`.
+  - `POST /upload` — ingest documents (`files[]`), index into ChromaDB, and store encrypted `.enc` copies in `E-Files/`.
+  - `POST /chatbot` — query uploaded medical context (`{"message": "..."}`).
+- Decrypt stored files locally via CLI:
 
 ```bash
-python encrypt_file.py \
-  --input  /path/to/your/plain_file.txt \
-  --output /path/to/save/encrypted_file.enc
-```
-Decrypt a file
-```bash
-python decrypt_file.py \
-  --input  /path/to/your/encrypted_file.enc \
-  --output /path/to/save/decrypted_file.txt
-```
-Replace /path/to/... with your actual file paths.
-
-📁 Project Structure
-```bash
-Pegion/
-├── encrypt_file.py        # Script to encrypt files
-├── decrypt_file.py        # Script to decrypt files
-├── environment.yml        # Conda environment specification
-├── requirements.txt       # (Optional) pip requirements
-└── README.md              # This file
+python decrypt_file.py <filename_without_ext>
 ```
 
+Decrypted files are written to `Decrypted-Files/` using the original extension saved in `E-Files/secret_keys/<name>.meta`.
 
-🤝 Contributing
-Fork the repository
+## License
 
-Create a feature branch: git checkout -b feature/YourFeature
-
-Commit your changes: git commit -m "Add YourFeature"
-
-Push to your branch: git push origin feature/YourFeature
-
-Open a Pull Request
-
-
-📫 Contact
-Email: mayenk.joshi23@vit.edu
+[MIT](LICENSE)

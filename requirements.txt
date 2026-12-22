@@ -1,0 +1,9 @@
+Flask
+cryptography
+chromadb
+sentence-transformers
+langchain-ollama
+pdfplumber
+python-docx
+markdown2
+torch

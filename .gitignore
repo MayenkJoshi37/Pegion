@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+temp/
+E-Files/
+Decrypted-Files/
+chroma_db/
+.pytest_cache/
+.DS_Store
+Thumbs.db
