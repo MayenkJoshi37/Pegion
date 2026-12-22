@@ -290,10 +290,34 @@
   const popup = document.getElementById('popup');
   const fileInput = document.getElementById('chat-files');
   const fileNamesContainer = document.getElementById('file-names');
+  const fileListEl = document.getElementById('file-list');
+
+  function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML;
+  }
+
+  async function refreshFileList() {
+    try {
+      const res = await fetch('/files');
+      if (!res.ok) return;
+      const data = await res.json();
+      fileListEl.innerHTML = '';
+      (data.files || []).forEach((name) => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+        li.textContent = name;
+        fileListEl.appendChild(li);
+      });
+    } catch (_) {}
+  }
+
+  refreshFileList();
 
   fileInput.addEventListener('change', () => {
     const files = Array.from(fileInput.files);
-    fileNamesContainer.innerHTML = files.map(file => `<p>${file.name}</p>`).join('');
+    fileNamesContainer.innerHTML = files.map(file => `<p>${escapeHtml(file.name)}</p>`).join('');
   });
 
   form.addEventListener('submit', async (event) => {
@@ -311,6 +335,7 @@
         popup.classList.add('show');
         form.reset();
         fileNamesContainer.innerHTML = '';
+        await refreshFileList();
         setTimeout(() => popup.classList.remove('show'), 3000);
       }
     } finally {
@@ -324,10 +349,11 @@
   const userInput = document.getElementById('user-input');
   const responseContainer = document.getElementById('response-container');
 
-  function appendMessage(sender, message) {
+  function appendMessage(sender, message, isUser = false) {
     const msgDiv = document.createElement('div');
-    msgDiv.className = sender === "You" ? "user-msg" : "bot-msg";
-    msgDiv.innerHTML = `<strong>${sender}:</strong> ${message}`;
+    msgDiv.className = isUser ? "user-msg" : "bot-msg";
+    const body = isUser ? escapeHtml(message) : message;
+    msgDiv.innerHTML = `<strong>${escapeHtml(sender)}:</strong> ${body}`;
     responseContainer.appendChild(msgDiv);
     responseContainer.scrollTop = responseContainer.scrollHeight;
   }
@@ -336,7 +362,7 @@
     const message = userInput.value.trim();
     if (!message) return;
 
-    appendMessage("You", message);
+    appendMessage("You", message, true);
     userInput.value = '';
 
     try {
@@ -350,12 +376,12 @@
 
       if (res.ok) {
         const data = await res.json();
-        appendMessage("Bot", data.response);
+        appendMessage("Bot", data.response, false);
       } else {
-        appendMessage("Bot", "Oops! I couldn't process that message.");
+        appendMessage("Bot", "Oops! I couldn't process that message.", false);
       }
     } catch (err) {
-      appendMessage("Bot", "Hmm, I couldn't reach the server. Try again in a moment!");
+      appendMessage("Bot", "Hmm, I couldn't reach the server. Try again in a moment!", false);
     }
   }
 

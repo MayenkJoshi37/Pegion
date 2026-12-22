@@ -38,8 +38,9 @@ Or use the Conda environment (`environment.yml`).
 ## Usage
 
 - Web portal: start `python app.py` and visit `http://127.0.0.1:5000/`.
-  - `POST /upload` — ingest documents (`files[]`), index into ChromaDB, and store encrypted `.enc` copies in `E-Files/`.
-  - `POST /chatbot` — query uploaded medical context (`{"message": "..."}`).
+  - `POST /upload` — ingest documents (`files[]`, optional `patientId`), index into ChromaDB, and store encrypted `.enc` copies in `E-Files/`.
+  - `GET /files` — list encrypted documents available in the vault.
+  - `POST /chatbot` — query uploaded medical context (`{"message": "...", "patientId": "..."}`).
 - Decrypt stored files locally via CLI:
 
 ```bash
